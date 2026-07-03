@@ -1,0 +1,86 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() &&
+        request.auth.token.email == 'admin@walkwithme.edu';
+    }
+
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn();
+      allow create, delete: if signedIn() && request.auth.uid == userId;
+      allow update: if signedIn() && request.auth.uid == userId;
+      allow update: if signedIn() &&
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['positiveRatingTags', 'positiveRatingCount']);
+    }
+
+    match /walks/{walkId} {
+      allow read, create, update, delete: if signedIn();
+    }
+
+    match /walk_join_requests/{requestId} {
+      allow create: if signedIn() &&
+        request.resource.data.requesterUserId == request.auth.uid;
+      allow read, update, delete: if signedIn() && (
+        resource.data.requesterUserId == request.auth.uid ||
+        resource.data.hostUserId == request.auth.uid
+      );
+    }
+
+    match /walk_change_suggestions/{suggestionId} {
+      allow create: if signedIn() &&
+        request.resource.data.requesterUserId == request.auth.uid;
+      allow read, update, delete: if signedIn() && (
+        resource.data.requesterUserId == request.auth.uid ||
+        resource.data.hostUserId == request.auth.uid
+      );
+    }
+
+    match /friendships/{friendshipId} {
+      allow read, create, update, delete: if signedIn();
+    }
+
+    match /notifications/{notificationId} {
+      allow create: if signedIn();
+      allow read, update, delete: if signedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    match /walk_messages/{messageId} {
+      allow read, create: if signedIn();
+      allow update, delete: if false;
+    }
+
+    match /blocks/{blockId} {
+      allow create: if signedIn() && request.resource.data.blockerUserId == request.auth.uid;
+      allow read, delete: if signedIn() && resource.data.blockerUserId == request.auth.uid;
+      allow update: if false;
+    }
+
+    match /reports/{reportId} {
+      allow create: if signedIn() && request.resource.data.reporterUserId == request.auth.uid;
+      allow read, update, delete: if false;
+    }
+
+    match /ratings/{ratingId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.resource.data.raterUserId == request.auth.uid;
+      allow delete: if false;
+    }
+
+    match /cu_history/{historyId} {
+      allow create: if signedIn();
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow update, delete: if false;
+    }
+  }
+}

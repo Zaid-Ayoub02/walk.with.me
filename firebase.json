@@ -1,0 +1,31 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "walk-with-me-c4eb0",
+          "appId": "1:229003275756:android:067624bfa8d426b232a4c9",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "walk-with-me-c4eb0",
+          "configurations": {
+            "android": "1:229003275756:android:067624bfa8d426b232a4c9",
+            "ios": "1:229003275756:ios:dd72855a0a483dab32a4c9",
+            "macos": "1:229003275756:ios:dd72855a0a483dab32a4c9",
+            "web": "1:229003275756:web:a0a35e3a4029d6e532a4c9",
+            "windows": "1:229003275756:web:a6245bbfd325c5c332a4c9"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "database": "(default)",
+    "location": "nam5",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}
